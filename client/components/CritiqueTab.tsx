@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSkillStream } from '../hooks/useSkillStream';
+// SynthesizePanel and PushbackForm are defined at the bottom of this file.
 import { StreamPanel } from './StreamPanel';
 import { CitedText } from './CitedText';
 import type { Citation } from '@shared/citations';
@@ -107,7 +108,113 @@ export function CritiqueTab({ slug, onCitationClick }: Props) {
         stream={critique}
         renderText={(t) => <CitedText text={t} onCitationClick={onCitationClick} />}
       />
+
+      {critique.status === 'done' && critique.outputPath && (
+        <SynthesizePanel
+          slug={slug}
+          question={question}
+          draftPath={draftPath}
+          critiquePath={critique.outputPath}
+          onCitationClick={onCitationClick}
+        />
+      )}
+
+      {critique.status === 'done' && (
+        <PushbackForm slug={slug} />
+      )}
     </section>
+  );
+}
+
+function SynthesizePanel({
+  slug,
+  question,
+  draftPath,
+  critiquePath,
+  onCitationClick,
+}: {
+  slug: string;
+  question: string;
+  draftPath: string;
+  critiquePath: string;
+  onCitationClick: (c: Citation) => void;
+}) {
+  const synth = useSkillStream();
+  return (
+    <div style={{ marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid #eee' }}>
+      <button
+        onClick={() => synth.run(`/api/projects/${slug}/skills/synthesize`, { question, draftPath, critiquePath })}
+        disabled={synth.status === 'streaming'}
+        style={{ padding: '0.5rem 1rem' }}
+      >
+        {synth.status === 'streaming' ? 'Synthesizing…' : 'Fold this critique into notes/findings.md'}
+      </button>
+      <StreamPanel
+        stream={synth}
+        renderText={(t) => <CitedText text={t} onCitationClick={onCitationClick} />}
+      />
+      {synth.status === 'done' && (
+        <p style={{ color: '#16a34a', marginTop: '0.5rem' }}>
+          Wrote <code>{synth.outputPath}</code>. Open the Report tab.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function PushbackForm({ slug }: { slug: string }) {
+  const [findingId, setFindingId] = useState('');
+  const [reason, setReason] = useState('');
+  const [saved, setSaved] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = async () => {
+    setError(null);
+    try {
+      const res = await fetch(`/api/projects/${slug}/pushbacks`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ findingId, reason }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(body.error ?? `HTTP ${res.status}`);
+      }
+      setFindingId('');
+      setReason('');
+      setSaved(Date.now());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  return (
+    <div style={{ marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid #eee' }}>
+      <h3 style={{ fontSize: '1rem', margin: '0 0 0.5rem' }}>Push back on a finding</h3>
+      <p style={{ color: '#666', fontSize: '0.85rem', margin: '0 0 0.5rem' }}>
+        Persisted to <code>notes/pushbacks.md</code> and <code>.claude/app-state.json</code>.
+      </p>
+      <input
+        value={findingId}
+        onChange={(e) => setFindingId(e.target.value)}
+        placeholder="Finding identifier (e.g. Finding 2)"
+        style={{ width: '100%', padding: '0.5rem', marginBottom: '0.5rem' }}
+      />
+      <textarea
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        placeholder="Why you disagree…"
+        rows={3}
+        style={{ width: '100%', padding: '0.5rem', fontFamily: 'inherit' }}
+      />
+      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginTop: '0.5rem' }}>
+        <button onClick={save} disabled={!findingId || !reason} style={{ padding: '0.5rem 1rem' }}>
+          Save push-back
+        </button>
+        {saved && <span style={{ color: '#16a34a' }}>Saved.</span>}
+        {error && <span style={{ color: '#dc2626' }}>Error: {error}</span>}
+      </div>
+    </div>
   );
 }
 

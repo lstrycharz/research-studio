@@ -4,6 +4,7 @@ import { SourcesTab } from '../components/SourcesTab';
 import { QuestionsTab } from '../components/QuestionsTab';
 import { BrainstormTab } from '../components/BrainstormTab';
 import { CritiqueTab } from '../components/CritiqueTab';
+import { ReportTab } from '../components/ReportTab';
 import { CostMeter } from '../components/CostMeter';
 import { SourceViewer } from '../components/SourceViewer';
 import type { Citation } from '@shared/citations';
@@ -53,9 +54,7 @@ export function Workspace() {
       {tab === 'questions' && <QuestionsTab slug={slug} />}
       {tab === 'brainstorm' && <BrainstormTab slug={slug} onCitationClick={setOpenCitation} />}
       {tab === 'critique' && <CritiqueTab slug={slug} onCitationClick={setOpenCitation} />}
-      {tab === 'report' && (
-        <div style={{ color: '#666' }}>Report lands in chunk 8 (synthesize + exports).</div>
-      )}
+      {tab === 'report' && <ReportTab slug={slug} onCitationClick={setOpenCitation} />}
 
       {openCitation && (
         <SourceViewer

@@ -9,6 +9,7 @@ export interface UseSkillStream {
   error: string | null;
   usage: { inputTokens: number; outputTokens: number } | null;
   elapsedMs: number;
+  outputPath: string | null;
   run: (url: string, body?: unknown) => Promise<void>;
   cancel: () => void;
   reset: () => void;
@@ -20,6 +21,7 @@ export function useSkillStream(): UseSkillStream {
   const [error, setError] = useState<string | null>(null);
   const [usage, setUsage] = useState<{ inputTokens: number; outputTokens: number } | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
+  const [outputPath, setOutputPath] = useState<string | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -36,6 +38,7 @@ export function useSkillStream(): UseSkillStream {
     setError(null);
     setUsage(null);
     setElapsedMs(0);
+    setOutputPath(null);
   }, []);
 
   const cancel = useCallback(() => {
@@ -62,6 +65,7 @@ export function useSkillStream(): UseSkillStream {
         const errBody = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(errBody.error ?? `HTTP ${res.status}`);
       }
+      setOutputPath(res.headers.get('x-output-path'));
       for await (const delta of readNdjson(res)) {
         if (delta.type === 'text') {
           setText((t) => t + delta.text);
@@ -87,7 +91,7 @@ export function useSkillStream(): UseSkillStream {
     }
   }, [reset]);
 
-  return { text, status, error, usage, elapsedMs, run, cancel, reset };
+  return { text, status, error, usage, elapsedMs, outputPath, run, cancel, reset };
 }
 
 async function* readNdjson(res: Response): AsyncGenerator<TextDelta> {

@@ -6,6 +6,8 @@ import { createProjectsRoutes } from './routes/projects';
 import { createSourcesRoutes } from './routes/sources';
 import { createSkillsRoutes } from './routes/skills';
 import { createFilesRoutes } from './routes/files';
+import { createPushbacksRoutes } from './routes/pushbacks';
+import { createExportRoutes } from './routes/export';
 import { buildRegistry } from './llm/registry';
 import { defaultSecretsStore } from './secrets';
 import { defaultProjectsRoot } from './scaffold';
@@ -31,5 +33,7 @@ app.route('/api/projects', createProjectsRoutes(defaultProjectsRoot));
 app.route('/api/projects', createSourcesRoutes(defaultProjectsRoot));
 app.route('/api/projects', createSkillsRoutes(defaultProjectsRoot, () => liveRegistry, defaultSecretsStore));
 app.route('/api/projects', createFilesRoutes(defaultProjectsRoot));
+app.route('/api/projects', createPushbacksRoutes(defaultProjectsRoot));
+app.route('/api/projects', createExportRoutes(defaultProjectsRoot));
 
 export default app;
