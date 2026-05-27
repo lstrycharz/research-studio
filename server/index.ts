@@ -3,6 +3,7 @@ import { createLLMRoutes } from './routes/llm';
 import { createSettingsRoutes } from './routes/settings';
 import { createModelsRoutes } from './routes/models';
 import { createProjectsRoutes } from './routes/projects';
+import { createSourcesRoutes } from './routes/sources';
 import { buildRegistry } from './llm/registry';
 import { defaultSecretsStore } from './secrets';
 import { defaultProjectsRoot } from './scaffold';
@@ -25,5 +26,6 @@ app.route('/api/llm', createLLMRoutes(() => liveRegistry));
 app.route('/api/models', createModelsRoutes(() => liveRegistry));
 app.route('/api/settings', createSettingsRoutes(defaultSecretsStore, refreshRegistry));
 app.route('/api/projects', createProjectsRoutes(defaultProjectsRoot));
+app.route('/api/projects', createSourcesRoutes(defaultProjectsRoot));
 
 export default app;
