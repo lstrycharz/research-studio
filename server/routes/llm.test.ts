@@ -50,7 +50,7 @@ describe('POST /stream', () => {
       { type: 'usage', inputTokens: 10, outputTokens: 5 },
       { type: 'done' },
     ]);
-    const app = createLLMRoutes(registryWith(client));
+    const app = createLLMRoutes(() => registryWith(client));
     const res = await app.request('/stream', {
       method: 'POST',
       body: JSON.stringify({
@@ -75,7 +75,7 @@ describe('POST /stream', () => {
 
   it('emits_error_delta_when_stream_throws', async () => {
     const client = makeErrorClient('anthropic', 'boom');
-    const app = createLLMRoutes(registryWith(client));
+    const app = createLLMRoutes(() => registryWith(client));
     const res = await app.request('/stream', {
       method: 'POST',
       body: JSON.stringify({
@@ -93,7 +93,7 @@ describe('POST /stream', () => {
   });
 
   it('rejects_unknown_provider', async () => {
-    const app = createLLMRoutes(registryWith(makeClient('anthropic', [])));
+    const app = createLLMRoutes(() => registryWith(makeClient('anthropic', [])));
     const res = await app.request('/stream', {
       method: 'POST',
       body: JSON.stringify({

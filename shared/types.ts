@@ -33,3 +33,8 @@ export interface Model {
   name: string;
   contextWindow: number;
 }
+
+export interface Settings {
+  keys: Partial<Record<ProviderId, string>>;
+  roles?: RoleAssignments;
+}

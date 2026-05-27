@@ -15,7 +15,7 @@ const StreamBody = z.object({
   maxTokens: z.number().int().positive(),
 });
 
-export function createLLMRoutes(registry: LLMRegistry): Hono {
+export function createLLMRoutes(getRegistry: () => LLMRegistry): Hono {
   const app = new Hono();
 
   app.post('/stream', async (c) => {
@@ -25,7 +25,7 @@ export function createLLMRoutes(registry: LLMRegistry): Hono {
       return c.json({ error: 'invalid_request', details: parsed.error.flatten() }, 400);
     }
     const { provider, model, system, messages, maxTokens } = parsed.data;
-    const client = registry[provider];
+    const client = getRegistry()[provider];
 
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
