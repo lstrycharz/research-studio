@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useSkillStream } from '../hooks/useSkillStream';
 import { StreamPanel } from './StreamPanel';
+import { CitedText } from './CitedText';
+import type { Citation } from '@shared/citations';
 import type { Model, ProviderId, Settings } from '@shared/types';
 
 interface NoteFile {
@@ -12,7 +14,12 @@ interface NoteFile {
 
 type DiversityBadge = { color: string; label: string } | null;
 
-export function CritiqueTab({ slug }: { slug: string }) {
+interface Props {
+  slug: string;
+  onCitationClick: (c: Citation) => void;
+}
+
+export function CritiqueTab({ slug, onCitationClick }: Props) {
   const [drafts, setDrafts] = useState<NoteFile[]>([]);
   const [draftPath, setDraftPath] = useState('');
   const [question, setQuestion] = useState('');
@@ -96,7 +103,10 @@ export function CritiqueTab({ slug }: { slug: string }) {
         {critique.status === 'streaming' ? 'Running…' : 'Have an independent reviewer attack this'}
       </button>
 
-      <StreamPanel stream={critique} />
+      <StreamPanel
+        stream={critique}
+        renderText={(t) => <CitedText text={t} onCitationClick={onCitationClick} />}
+      />
     </section>
   );
 }

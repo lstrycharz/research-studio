@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useSkillStream } from '../hooks/useSkillStream';
 import { StreamPanel } from './StreamPanel';
+import { CitedText } from './CitedText';
 import { parseSubQuestions } from './QuestionsTab';
+import type { Citation } from '@shared/citations';
 
-export function BrainstormTab({ slug }: { slug: string }) {
+interface Props {
+  slug: string;
+  onCitationClick: (c: Citation) => void;
+}
+
+export function BrainstormTab({ slug, onCitationClick }: Props) {
   const [subQuestions, setSubQuestions] = useState<string[]>([]);
   const [picked, setPicked] = useState<string>('');
   const brainstorm = useSkillStream();
@@ -51,7 +58,10 @@ export function BrainstormTab({ slug }: { slug: string }) {
         </>
       )}
 
-      <StreamPanel stream={brainstorm} />
+      <StreamPanel
+        stream={brainstorm}
+        renderText={(t) => <CitedText text={t} onCitationClick={onCitationClick} />}
+      />
     </section>
   );
 }

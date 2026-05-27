@@ -5,6 +5,8 @@ import { QuestionsTab } from '../components/QuestionsTab';
 import { BrainstormTab } from '../components/BrainstormTab';
 import { CritiqueTab } from '../components/CritiqueTab';
 import { CostMeter } from '../components/CostMeter';
+import { SourceViewer } from '../components/SourceViewer';
+import type { Citation } from '@shared/citations';
 
 type Tab = 'sources' | 'questions' | 'brainstorm' | 'critique' | 'report';
 
@@ -19,6 +21,7 @@ const TABS: { id: Tab; label: string }[] = [
 export function Workspace() {
   const { slug } = useParams<{ slug: string }>();
   const [tab, setTab] = useState<Tab>('sources');
+  const [openCitation, setOpenCitation] = useState<Citation | null>(null);
 
   if (!slug) return <main style={{ padding: '2rem' }}>Missing project slug.</main>;
 
@@ -48,10 +51,18 @@ export function Workspace() {
       </div>
       {tab === 'sources' && <SourcesTab slug={slug} />}
       {tab === 'questions' && <QuestionsTab slug={slug} />}
-      {tab === 'brainstorm' && <BrainstormTab slug={slug} />}
-      {tab === 'critique' && <CritiqueTab slug={slug} />}
+      {tab === 'brainstorm' && <BrainstormTab slug={slug} onCitationClick={setOpenCitation} />}
+      {tab === 'critique' && <CritiqueTab slug={slug} onCitationClick={setOpenCitation} />}
       {tab === 'report' && (
         <div style={{ color: '#666' }}>Report lands in chunk 8 (synthesize + exports).</div>
+      )}
+
+      {openCitation && (
+        <SourceViewer
+          slug={slug}
+          citation={openCitation}
+          onClose={() => setOpenCitation(null)}
+        />
       )}
     </main>
   );

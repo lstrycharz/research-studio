@@ -1,6 +1,12 @@
+import type { ReactNode } from 'react';
 import type { UseSkillStream } from '../hooks/useSkillStream';
 
-export function StreamPanel({ stream }: { stream: UseSkillStream }) {
+interface Props {
+  stream: UseSkillStream;
+  renderText?: (text: string) => ReactNode;
+}
+
+export function StreamPanel({ stream, renderText }: Props) {
   const { text, status, error, usage, elapsedMs, cancel } = stream;
   if (status === 'idle') return null;
 
@@ -30,7 +36,7 @@ export function StreamPanel({ stream }: { stream: UseSkillStream }) {
         minHeight: '6rem',
         maxHeight: '480px',
         overflowY: 'auto',
-      }}>{text}</pre>
+      }}>{renderText ? renderText(text) : text}</pre>
     </div>
   );
 }
