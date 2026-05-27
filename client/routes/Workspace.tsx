@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { SourcesTab } from '../components/SourcesTab';
+import { QuestionsTab } from '../components/QuestionsTab';
+import { BrainstormTab } from '../components/BrainstormTab';
+import { CritiqueTab } from '../components/CritiqueTab';
+import { CostMeter } from '../components/CostMeter';
 
 type Tab = 'sources' | 'questions' | 'brainstorm' | 'critique' | 'report';
 
@@ -20,7 +24,10 @@ export function Workspace() {
 
   return (
     <main style={{ fontFamily: 'system-ui, sans-serif', padding: '1.5rem', maxWidth: '960px' }}>
-      <h1 style={{ marginBottom: '0.5rem' }}>{slug}</h1>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <h1 style={{ marginBottom: '0.5rem' }}>{slug}</h1>
+        <CostMeter slug={slug} refreshKey={tab} />
+      </div>
       <div style={{ display: 'flex', gap: '0.5rem', borderBottom: '1px solid #ddd', marginBottom: '1.5rem' }}>
         {TABS.map((t) => (
           <button
@@ -40,10 +47,11 @@ export function Workspace() {
         ))}
       </div>
       {tab === 'sources' && <SourcesTab slug={slug} />}
-      {tab !== 'sources' && (
-        <div style={{ color: '#666' }}>
-          The {tab} tab lands in a later chunk.
-        </div>
+      {tab === 'questions' && <QuestionsTab slug={slug} />}
+      {tab === 'brainstorm' && <BrainstormTab slug={slug} />}
+      {tab === 'critique' && <CritiqueTab slug={slug} />}
+      {tab === 'report' && (
+        <div style={{ color: '#666' }}>Report lands in chunk 8 (synthesize + exports).</div>
       )}
     </main>
   );
