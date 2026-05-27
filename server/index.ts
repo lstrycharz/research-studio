@@ -2,8 +2,10 @@ import { Hono } from 'hono';
 import { createLLMRoutes } from './routes/llm';
 import { createSettingsRoutes } from './routes/settings';
 import { createModelsRoutes } from './routes/models';
+import { createProjectsRoutes } from './routes/projects';
 import { buildRegistry } from './llm/registry';
 import { defaultSecretsStore } from './secrets';
+import { defaultProjectsRoot } from './scaffold';
 import type { LLMRegistry } from './llm/types';
 
 let liveRegistry: LLMRegistry = buildRegistry({});
@@ -22,5 +24,6 @@ app.get('/api/health', (c) => c.json({ status: 'ok' }));
 app.route('/api/llm', createLLMRoutes(() => liveRegistry));
 app.route('/api/models', createModelsRoutes(() => liveRegistry));
 app.route('/api/settings', createSettingsRoutes(defaultSecretsStore, refreshRegistry));
+app.route('/api/projects', createProjectsRoutes(defaultProjectsRoot));
 
 export default app;
